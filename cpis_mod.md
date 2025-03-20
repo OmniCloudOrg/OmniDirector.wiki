@@ -123,7 +123,7 @@ pub struct CpiSystem {
 #### Definition
 
 ```rust
-    pub fn register_provider(&mut self, path: PathBuf) -> Result<(), CpiError> {
+    pub fn register_provider(&mut self, path: PathBuf, should_test: bool) -> Result<(), CpiError> {
         info!("Registering provider from: {:?}", path);
 ```
 

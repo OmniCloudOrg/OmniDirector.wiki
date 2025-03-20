@@ -6,6 +6,8 @@ Path: `src/cpis/provider.rs`
 
 * [struct Provider](#struct-Provider)
 * [struct ActionDef](#struct-ActionDef)
+* [enum ActionTarget](#enum-ActionTarget)
+* [enum EndPointMethod](#enum-EndPointMethod)
 * [enum ParseRules](#enum-ParseRules)
 * [struct Pattern](#struct-Pattern)
 * [struct ArrayPattern](#struct-ArrayPattern)
@@ -38,11 +40,44 @@ pub struct Provider {
 
 ```rust
 pub struct ActionDef {
-    pub command: String,
+    pub target: ActionTarget,
     pub params: Option<Vec<String>>,
     pub pre_exec: Option<Vec<ActionDef>>,
     pub post_exec: Option<Vec<ActionDef>>,
     pub parse_rules: ParseRules,
+}
+```
+
+### enum ActionTarget
+
+#### Definition
+
+```rust
+pub enum ActionTarget {
+    #[display("Endpoint(url={url}, method={method:?}, headers={headers:?})")]
+    Endpoint {
+        url: String,
+        method: EndPointMethod,
+        headers: Option<HashMap<String, String>>,
+    },
+    Command(String),
+}
+```
+
+### enum EndPointMethod
+
+#### Definition
+
+```rust
+pub enum EndPointMethod {
+    Get,
+    Post,
+    Put,
+    Patch,
+    Delete,
+    Option,
+    Custom(String)
+    
 }
 ```
 
