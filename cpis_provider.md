@@ -59,6 +59,7 @@ pub enum ActionTarget {
         url: String,
         method: EndPointMethod,
         headers: Option<HashMap<String, String>>,
+        body: Option<String>,
     },
     Command(String),
 }
