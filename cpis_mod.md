@@ -114,7 +114,7 @@ pub struct CpiSystem {
 #### Definition
 
 ```rust
-    pub fn load_all_providers(&mut self) -> Result<usize, CpiError> {
+    pub fn load_all_providers(&self) -> Result<usize, CpiError> {
         info!("Loading all CPI providers from ./CPIs directory");
 ```
 
@@ -124,7 +124,7 @@ pub struct CpiSystem {
 
 ```rust
     pub fn register_provider(
-        &mut self,
+        &self,
         provider_name: String,
         provider_content: String,
         should_test: bool,
@@ -139,11 +139,16 @@ pub struct CpiSystem {
 
 ```rust
     pub fn get_providers(&self) -> Vec<String> {
-        let providers = self
-            .providers
+        self.providers
             .iter()
             .map(|entry| entry.key().clone())
-            .collect();
+            .collect()
+    }
+
+    // Get available actions for a provider
+    pub fn get_provider_actions(&self, provider_name: &str) -> Result<Vec<String>, CpiError> {
+    // ... function body
+}
 ```
 
 ### fn get_provider_actions
