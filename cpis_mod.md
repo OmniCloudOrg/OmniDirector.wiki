@@ -85,7 +85,10 @@ pub mod validator;
 
 ```rust
 pub fn initialize() -> Result<CpiSystem, error::CpiError> {
-    info!("Initializing CPI system");
+    // Skip initialization if already done
+    if INITIALIZED.load(Ordering::SeqCst) {
+    // ... function body
+}
 ```
 
 ### struct CpiSystem
@@ -94,7 +97,7 @@ pub fn initialize() -> Result<CpiSystem, error::CpiError> {
 
 ```rust
 pub struct CpiSystem {
-    providers: DashMap<String, Provider>,
+    providers: Arc<DashMap<String, Provider>>,
 }
 ```
 
@@ -115,7 +118,10 @@ pub struct CpiSystem {
 
 ```rust
     pub fn load_all_providers(&self) -> Result<usize, CpiError> {
-        info!("Loading all CPI providers from ./CPIs directory");
+        // If providers are already loaded, just return the count
+        if !self.providers.is_empty() {
+    // ... function body
+}
 ```
 
 ### fn register_provider
