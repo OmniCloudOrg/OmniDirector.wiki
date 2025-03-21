@@ -8,6 +8,7 @@ This wiki contains automatically generated documentation from the Rust codebase.
 * [backends_docker](backends_docker)
 * [proposal](proposal)
 * [main](main)
+* [cpis_loader](cpis_loader)
 * [cpis_provider](cpis_provider)
 * [cpis_mod](cpis_mod)
 * [cpis_parser](cpis_parser)

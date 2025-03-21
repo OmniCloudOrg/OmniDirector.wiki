@@ -13,8 +13,10 @@ Path: `src/cpis/validator.rs`
 #### Definition
 
 ```rust
-pub fn validate_cpi_format(json: &Value, file_path: Option<&Path>) -> Result<(), CpiError> {
-    let context = match file_path {
+pub fn validate_cpi_format(context: &str, json: &Value) -> Result<(), CpiError> {
+
+    // Check if it's an object
+    if !json.is_object() {
     // ... function body
 }
 ```

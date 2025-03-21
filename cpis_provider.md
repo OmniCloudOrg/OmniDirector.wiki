@@ -190,8 +190,9 @@ Check if a provider has a specific action
 
 ```rust
     pub fn from_json(json: serde_json::Value) -> Result<Self, CpiError> {
-        // Validate the JSON format first
-        validator::validate_cpi_format(&json, None)?;
+        // Then deserialize
+        let provider: Provider = serde_json::from_value(json)
+            .map_err(|e| CpiError::SerdeError(e))?;
 ```
 
 #### Documentation
