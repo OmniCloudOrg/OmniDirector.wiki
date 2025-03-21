@@ -76,12 +76,7 @@ pub struct Logger {
 
 ```rust
     pub fn warn<T: Display>(&self, message: T) {
-        println!(
-            "{}{}{}",
-            self.timestamp(),
-            "WARN ".yellow().bold(),
-            message
-        );
+        println!("{}{}{}", self.timestamp(), "WARN ".yellow().bold(), message);
 ```
 
 ### fn error

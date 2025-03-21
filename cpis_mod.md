@@ -139,7 +139,11 @@ pub struct CpiSystem {
 
 ```rust
     pub fn get_providers(&self) -> Vec<String> {
-        let providers = self.providers.iter().map(|entry| entry.key().clone()).collect();
+        let providers = self
+            .providers
+            .iter()
+            .map(|entry| entry.key().clone())
+            .collect();
 ```
 
 ### fn get_provider_actions

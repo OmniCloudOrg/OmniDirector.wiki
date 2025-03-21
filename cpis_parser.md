@@ -13,7 +13,12 @@ Path: `src/cpis/parser.rs`
 #### Definition
 
 ```rust
-pub fn parse_output(output: &str, parse_rules: &ParseRules, params: &HashMap<String, Value>) -> Result<Value, CpiError> {
-    debug!("Parsing output with rule type: {:?}", parse_rule_type(parse_rules));
+pub fn parse_output(
+    output: &str,
+    parse_rules: &ParseRules,
+    params: &HashMap<String, Value>,
+) -> Result<Value, CpiError> {
+    // ... function body
+}
 ```
 

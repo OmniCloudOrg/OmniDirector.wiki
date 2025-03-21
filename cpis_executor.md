@@ -13,7 +13,12 @@ Path: `src/cpis/executor.rs`
 #### Definition
 
 ```rust
-pub fn execute_action(provider: &Provider, action_name: &str, params: HashMap<String, Value>) -> Result<Value, CpiError> {
-    let start = Instant::now();
+pub fn execute_action(
+    provider: &Provider,
+    action_name: &str,
+    params: HashMap<String, Value>,
+) -> Result<Value, CpiError> {
+    // ... function body
+}
 ```
 

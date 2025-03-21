@@ -77,8 +77,7 @@ pub enum EndPointMethod {
     Patch,
     Delete,
     Option,
-    Custom(String)
-    
+    Custom(String),
 }
 ```
 
@@ -89,9 +88,7 @@ pub enum EndPointMethod {
 ```rust
 pub enum ParseRules {
     #[serde(rename = "object")]
-    Object {
-        patterns: HashMap<String, Pattern>,
-    },
+    Object { patterns: HashMap<String, Pattern> },
     #[serde(rename = "array")]
     Array {
         separator: String,
@@ -139,7 +136,11 @@ pub struct ArrayPattern {
 
 ```rust
     pub fn get_action(&self, action_name: &str) -> Result<&ActionDef, CpiError> {
-        trace!("Looking up action '{}' in provider '{}'", action_name, self.name);
+        trace!(
+            "Looking up action '{}' in provider '{}'",
+            action_name,
+            self.name
+        );
 ```
 
 #### Documentation
@@ -154,7 +155,7 @@ Get an action definition by name
     pub fn list_actions(&self) -> Vec<String> {
         self.actions.keys().cloned().collect()
     }
-    
+
     /// Check if a provider has a specific action
     pub fn has_action(&self, action_name: &str) -> bool {
     // ... function body
@@ -173,7 +174,7 @@ Get a list of all available actions
     pub fn has_action(&self, action_name: &str) -> bool {
         self.actions.contains_key(action_name)
     }
-    
+
     /// Create a new provider from a JSON value
     pub fn from_json(json: serde_json::Value) -> Result<Self, CpiError> {
     // ... function body
@@ -191,8 +192,8 @@ Check if a provider has a specific action
 ```rust
     pub fn from_json(json: serde_json::Value) -> Result<Self, CpiError> {
         // Then deserialize
-        let provider: Provider = serde_json::from_value(json)
-            .map_err(|e| CpiError::SerdeError(e))?;
+        let provider: Provider =
+            serde_json::from_value(json).map_err(|e| CpiError::SerdeError(e))?;
 ```
 
 #### Documentation
