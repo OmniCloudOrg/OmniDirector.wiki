@@ -25,7 +25,7 @@ pub enum CpiError {
     InvalidCpiFormat(String),
     NoProvidersLoaded,
     IoError(std::io::Error),
-    SerdeError(serde_json::Error),
+    SerdeError(Box<dyn std::error::Error + Send + Sync>),
     RegexError(regex::Error),
     Timeout(String),
 }

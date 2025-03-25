@@ -193,7 +193,7 @@ Check if a provider has a specific action
     pub fn from_json(json: serde_json::Value) -> Result<Self, CpiError> {
         // Then deserialize
         let provider: Provider =
-            serde_json::from_value(json).map_err(|e| CpiError::SerdeError(e))?;
+            serde_json::from_value(json).map_err(|e| CpiError::SerdeError(Box::new(e)))?;
 ```
 
 #### Documentation
