@@ -28,6 +28,7 @@ pub enum CpiError {
     SerdeError(Box<dyn std::error::Error + Send + Sync>),
     RegexError(regex::Error),
     Timeout(String),
+    FileError(String),
 }
 ```
 
