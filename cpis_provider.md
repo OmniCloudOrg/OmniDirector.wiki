@@ -7,6 +7,7 @@ Path: `src/cpis/provider.rs`
 * [struct Provider](#struct-Provider)
 * [struct ActionDef](#struct-ActionDef)
 * [enum ActionTarget](#enum-ActionTarget)
+* [struct Command](#struct-Command)
 * [enum EndPointMethod](#enum-EndPointMethod)
 * [enum ParseRules](#enum-ParseRules)
 * [struct Pattern](#struct-Pattern)
@@ -61,7 +62,18 @@ pub enum ActionTarget {
         headers: Option<HashMap<String, String>>,
         body: Option<String>,
     },
-    Command(String),
+    Command(Command),
+}
+```
+
+### struct Command
+
+#### Definition
+
+```rust
+pub struct Command {
+    pub command: String,
+    pub in_vm: Option<bool>,
 }
 ```
 
