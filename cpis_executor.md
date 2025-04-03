@@ -29,10 +29,7 @@ pub fn execute_action(
 
 ```rust
 pub fn execute_command_vm(command: &str) -> Result<String, CpiError> {
-    // Get SSH credentials from environment variables
-    let host = env::var("OMNI_SSH_HOST").map_err(|_| {
-    // ... function body
-}
+    println!("Executing command on VM: {}", command);
 ```
 
 #### Documentation
