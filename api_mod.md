@@ -4,10 +4,30 @@ Path: `src/api/mod.rs`
 
 ## Table of Contents
 
+* [mod index](#mod-index)
+* [struct CpiState](#struct-CpiState)
 * [async fn rocket](#async-fn-rocket)
 * [async fn launch_rocket](#async-fn-launch_rocket)
 
 ## Public Items
+
+### mod index
+
+#### Definition
+
+```rust
+pub mod index;
+```
+
+### struct CpiState
+
+#### Definition
+
+```rust
+pub struct CpiState {
+    pub cpi_system: Arc<cpis::CpiSystem>,
+}
+```
 
 ### async fn rocket
 
