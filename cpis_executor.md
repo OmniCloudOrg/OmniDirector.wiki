@@ -15,6 +15,7 @@ Path: `src/cpis/executor.rs`
 
 ```rust
 pub fn execute_action(
+    cpi_system: Arc<CpiSystem>,
     provider: &Provider,
     action_name: &str,
     params: HashMap<String, Value>,

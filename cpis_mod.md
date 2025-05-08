@@ -33,6 +33,7 @@ let result = cpi_system.execute("provider_name", "action_name", params)?;
 
 * [mod error](#mod-error)
 * [mod executor](#mod-executor)
+* [mod extensions](#mod-extensions)
 * [mod loader](#mod-loader)
 * [mod logger](#mod-logger)
 * [mod parser](#mod-parser)
@@ -41,6 +42,7 @@ let result = cpi_system.execute("provider_name", "action_name", params)?;
 * [fn initialize](#fn-initialize)
 * [struct CpiSystem](#struct-CpiSystem)
 * [fn new](#fn-new)
+* [fn load_all_providers_and_extensions](#fn-load_all_providers_and_extensions)
 * [fn load_all_providers](#fn-load_all_providers)
 * [fn get_providers](#fn-get_providers)
 * [fn get_provider_actions](#fn-get_provider_actions)
@@ -64,6 +66,14 @@ pub mod error;
 
 ```rust
 pub mod executor;
+```
+
+### mod extensions
+
+#### Definition
+
+```rust
+pub mod extensions;
 ```
 
 ### mod loader
@@ -142,6 +152,8 @@ pub struct CpiSystem {
     /// Map of provider names to their source file paths
     /// This enables proper error reporting and debugging
     provider_sources: Arc<DashMap<String, String>>,
+    /// Extension manager for dynamically loaded extensions
+    pub extensions: Arc<ExtensionManager>,
 }
 ```
 
@@ -172,12 +184,12 @@ Creates a new CPI system instance  This creates a new instance that shares the s
 
  ``` let cpi_system = CpiSystem::new(); ```
 
-### fn load_all_providers
+### fn load_all_providers_and_extensions
 
 #### Definition
 
 ```rust
-    pub fn load_all_providers(&self) -> Result<usize, CpiError> {
+    pub fn load_all_providers_and_extensions(&self) -> Result<usize, CpiError> {
         // If providers are already loaded, just return the count
         if !self.providers.is_empty() {
     // ... function body
@@ -186,7 +198,7 @@ Creates a new CPI system instance  This creates a new instance that shares the s
 
 #### Documentation
 
-Loads all providers from the ./CPIs directory  This method scans the CPIs directory, validates each provider file, and registers valid providers. It handles errors gracefully and provides detailed error reporting. The method can be called from multiple threads safely due to the use of concurrent data structures. 
+Loads all providers from the ./CPIs directory and all extensions from the ./Extensions directory  This method scans the CPIs and Extensions directories, validates each provider file and extension, and registers valid providers. It handles errors gracefully and provides detailed error reporting. The method can be called from multiple threads safely due to the use of concurrent data structures. 
 
 ##### Returns
 
@@ -197,11 +209,40 @@ Loads all providers from the ./CPIs directory  This method scans the CPIs direct
 
 * `CpiError::NoProvidersLoaded` - If no valid providers were found
 * Other errors from the validation and registration process
- 
+### fn load_all_providers
 
-##### Examples
+#### Definition
 
- ``` let cpi_system = CpiSystem::new(); match cpi_system.load_all_providers() { Ok(count) => println!("Loaded {} providers", count), Err(e) => eprintln!("Failed to load providers: {}", e), } ```
+```rust
+    pub fn load_all_providers(&self) -> Result<usize, CpiError> {
+        self.load_all_providers_and_extensions()
+    }
+
+    /// Validates a provider file using a pre-parsed JSON value
+    ///
+    /// This is an optimized validation method that accepts a pre-parsed JSON value
+    /// to avoid parsing the same content multiple times.
+    ///
+    /// # Arguments
+    ///
+    /// * `path` - The path to the provider file
+    /// * `json` - The pre-parsed JSON value
+    ///
+    /// # Returns
+    ///
+    /// * `Result<(), CpiError>` - Ok if validation passed, or an error
+    ///
+    /// # Errors
+    ///
+    /// * `CpiError::InvalidPath` - If the path is invalid
+    // ... function definition continues
+    // ... function body
+}
+```
+
+#### Documentation
+
+Loads all providers from the ./CPIs directory  This method is kept for backward compatibility but delegates to the new method
 
 ### fn get_providers
 

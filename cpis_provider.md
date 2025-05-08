@@ -9,6 +9,8 @@ Path: `src/cpis/provider.rs`
 * [enum ActionTarget](#enum-ActionTarget)
 * [struct Command](#struct-Command)
 * [enum EndPointMethod](#enum-EndPointMethod)
+* [fn to_reqwest_method](#fn-to_reqwest_method)
+* [fn to_string](#fn-to_string)
 * [enum ParseRules](#enum-ParseRules)
 * [struct Pattern](#struct-Pattern)
 * [struct ArrayPattern](#struct-ArrayPattern)
@@ -90,6 +92,28 @@ pub enum EndPointMethod {
     Delete,
     Option,
     Custom(String),
+}
+```
+
+### fn to_reqwest_method
+
+#### Definition
+
+```rust
+    pub fn to_reqwest_method(&self) -> Result<reqwest::Method, CpiError> {
+        match self {
+    // ... function body
+}
+```
+
+### fn to_string
+
+#### Definition
+
+```rust
+    pub fn to_string(&self) -> String {
+        match self {
+    // ... function body
 }
 ```
 
