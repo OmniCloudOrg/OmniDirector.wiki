@@ -31,18 +31,19 @@ pub fn index(cpi_state: &rocket::State<CpiState>) -> HtmlResponse {
     let providers_json = serde_json::to_string(&providers).unwrap_or_else(|_| "[]".to_string());
     
     let html = format!(
-        r#"<!DOCTYPE html>
+r#"
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CPI System API</title>
-    <style>
-        :root {{
-            --bg-color: #121212;
-            --surface-color: #1e1e1e;
-            --primary-color: #3644d9;
-            --primary-light: #4e59e6;
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {{
+            darkMode: 'class',
+    // ... function definition continues
     // ... function body
 }
 ```
