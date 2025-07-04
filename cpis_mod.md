@@ -4,60 +4,397 @@ Path: `src/cpis/mod.rs`
 
 ## Module Documentation
 
-# CPI System Module
+# Event-Driven Plugin System
 
-The CPI (Component Provider Interface) system provides a modular framework for
-loading, validating, and executing actions from various providers.
+This module provides a type-safe, event-driven plugin system that allows plugins
+to register event handlers and declare their capabilities through features.
 
-This module implements a thread-safe, concurrent system for managing CPI providers,
-handling initialization, registration, validation, and execution of provider actions.
+## Core Concepts
 
-## Key Features
-
-* Thread-safe provider management using concurrent maps
-* Parallel loading and validation of providers
-* Error tracking and reporting
-* Action execution with parameter validation
-
-## Usage
-
-```rust
-// Initialize the CPI system
-let cpi_system = omni_director::cpis::initialize()?;
-
-// Execute an action on a provider
-let result = cpi_system.execute("provider_name", "action_name", params)?;
-```
+- **Events**: Strongly-typed events that plugins can emit and handle
+- **Features**: Declared capabilities like "VM_Manage", "File_Storage"
+- **Dynamic Arguments**: Plugin-specific parameters managed centrally
+- **No Case Statements**: All routing handled through event callbacks
 
 ## Table of Contents
 
-* [mod error](#mod-error)
+* [mod events](#mod-events)
+* [mod features](#mod-features)
+* [mod plugin](#mod-plugin)
+* [mod registry](#mod-registry)
+* [mod context](#mod-context)
+* [mod arguments](#mod-arguments)
 * [mod executor](#mod-executor)
-* [mod extensions](#mod-extensions)
-* [mod loader](#mod-loader)
-* [mod logger](#mod-logger)
-* [mod parser](#mod-parser)
-* [mod provider](#mod-provider)
-* [mod validator](#mod-validator)
-* [fn initialize](#fn-initialize)
-* [struct CpiSystem](#struct-CpiSystem)
+* [struct PluginSystem](#struct-PluginSystem)
 * [fn new](#fn-new)
-* [fn load_all_providers_and_extensions](#fn-load_all_providers_and_extensions)
-* [fn load_all_providers](#fn-load_all_providers)
-* [fn get_providers](#fn-get_providers)
-* [fn get_provider_actions](#fn-get_provider_actions)
-* [fn get_action_params](#fn-get_action_params)
-* [fn execute](#fn-execute)
-* [fn get_provider_source](#fn-get_provider_source)
+* [async fn initialize](#async-fn-initialize)
+* [async fn execute_feature_action](#async-fn-execute_feature_action)
+* [async fn get_available_features](#async-fn-get_available_features)
+* [async fn get_feature_actions](#async-fn-get_feature_actions)
+* [async fn get_action_arguments](#async-fn-get_action_arguments)
+* [async fn shutdown](#async-fn-shutdown)
+* [enum PluginError](#enum-PluginError)
 
 ## Public Items
 
-### mod error
+### mod events
 
 #### Definition
 
 ```rust
-pub mod error;
+pub mod events;
+pub mod features;
+pub mod plugin;
+pub mod registry;
+pub mod context;
+pub mod arguments;
+pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    // ... additional module content
+}
+```
+
+### mod features
+
+#### Definition
+
+```rust
+pub mod features;
+pub mod plugin;
+pub mod registry;
+pub mod context;
+pub mod arguments;
+pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+    // ... additional module content
+}
+```
+
+### mod plugin
+
+#### Definition
+
+```rust
+pub mod plugin;
+pub mod registry;
+pub mod context;
+pub mod arguments;
+pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+    // ... additional module content
+}
+```
+
+### mod registry
+
+#### Definition
+
+```rust
+pub mod registry;
+pub mod context;
+pub mod arguments;
+pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+        self.feature_registry.load_schemas("./features").await?;
+    // ... additional module content
+}
+```
+
+### mod context
+
+#### Definition
+
+```rust
+pub mod context;
+pub mod arguments;
+pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+        self.feature_registry.load_schemas("./features").await?;
+
+    // ... additional module content
+}
+```
+
+### mod arguments
+
+#### Definition
+
+```rust
+pub mod arguments;
+pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+        self.feature_registry.load_schemas("./features").await?;
+
+        // Load plugins from the plugins directory, passing the main context
+    // ... additional module content
+}
 ```
 
 ### mod executor
@@ -66,175 +403,109 @@ pub mod error;
 
 ```rust
 pub mod executor;
+
+pub use events::*;
+pub use features::*;
+pub use plugin::*;
+pub use plugin::Plugin; // Bring the Plugin trait into scope for method resolution
+pub use registry::*;
+pub use context::*;
+pub use arguments::*;
+pub use executor::*;
+
+/// Main plugin system that manages events, plugins, and features
+#[derive(Debug)]
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
+}
+
+impl PluginSystem {
+    /// Create a new plugin system instance
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
+        Self {
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
+    }
+
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+        self.feature_registry.load_schemas("./features").await?;
+
+        // Load plugins from the plugins directory, passing the main context
+        self.plugin_registry.load_plugins(
+    // ... additional module content
+}
 ```
 
-### mod extensions
+### struct PluginSystem
 
 #### Definition
 
 ```rust
-pub mod extensions;
-```
-
-### mod loader
-
-#### Definition
-
-```rust
-pub mod loader;
-```
-
-### mod logger
-
-#### Definition
-
-```rust
-pub mod logger;
-```
-
-### mod parser
-
-#### Definition
-
-```rust
-pub mod parser;
-```
-
-### mod provider
-
-#### Definition
-
-```rust
-pub mod provider;
-```
-
-### mod validator
-
-#### Definition
-
-```rust
-pub mod validator;
-```
-
-### fn initialize
-
-#### Definition
-
-```rust
-pub fn initialize() -> Result<CpiSystem, error::CpiError> {
-    // Skip initialization if already done
-    if INITIALIZED.load(Ordering::SeqCst) {
-    // ... function body
+pub struct PluginSystem {
+    /// Event system for handling all plugin communication
+    pub event_system: Arc<EventSystem>,
+    /// Plugin registry for managing loaded plugins
+    pub plugin_registry: Arc<PluginRegistry>,
+    /// Feature registry for tracking declared capabilities
+    pub feature_registry: Arc<FeatureRegistry>,
+    /// Argument manager for handling dynamic parameters
+    pub argument_manager: Arc<ArgumentManager>,
+    /// Server context for plugin operations
+    server_context: Arc<dyn ServerContext>,
 }
 ```
 
 #### Documentation
 
-Initializes the CPI system and loads all providers  This function handles the initialization of the CPI system, ensuring that it only happens once, even when called from multiple threads. It configures  logging, loads all providers, and returns a usable CPI system instance. 
-
-##### Returns
-
-* `Result<CpiSystem, CpiError>` - A Result containing either a fully initialized 
- CPI system or an error if initialization failed 
-
-##### Examples
-
- ``` let cpi_system = match cpis::initialize() { Ok(system) => system, Err(e) => { error!("Failed to initialize CPI system: {}", e); return Err(e.into()); } }; ```
-
-### struct CpiSystem
-
-#### Definition
-
-```rust
-pub struct CpiSystem {
-    /// Map of provider names to Provider instances
-    providers: Arc<DashMap<String, Provider>>,
-    /// Map of provider names to their source file paths
-    /// This enables proper error reporting and debugging
-    provider_sources: Arc<DashMap<String, String>>,
-    /// Extension manager for dynamically loaded extensions
-    pub extensions: Arc<ExtensionManager>,
-}
-```
-
-#### Documentation
-
-Main struct representing the CPI system  This struct provides the public API for the CPI system, allowing clients to load, query, and execute provider actions. It uses thread-safe data structures to enable concurrent access from multiple threads.
+Main plugin system that manages events, plugins, and features
 
 ### fn new
 
 #### Definition
 
 ```rust
-    pub fn new() -> Self {
+    pub fn new(server_context: Arc<dyn ServerContext>) -> Self {
+        // Use the event system from the provided server_context, not a new one
+        let event_system = server_context.events();
+        let plugin_registry = Arc::new(PluginRegistry::new());
+        let feature_registry = Arc::new(FeatureRegistry::new());
+        let argument_manager = Arc::new(ArgumentManager::new());
+
         Self {
-    // ... function body
-}
-```
-
-#### Documentation
-
-Creates a new CPI system instance  This creates a new instance that shares the same underlying data with all other instances, enabling efficient sharing of providers across multiple parts of the application. 
-
-##### Returns
-
- A new CPI system instance 
-
-##### Examples
-
- ``` let cpi_system = CpiSystem::new(); ```
-
-### fn load_all_providers_and_extensions
-
-#### Definition
-
-```rust
-    pub fn load_all_providers_and_extensions(&self) -> Result<usize, CpiError> {
-        // If providers are already loaded, just return the count
-        if !self.providers.is_empty() {
-    // ... function body
-}
-```
-
-#### Documentation
-
-Loads all providers from the ./CPIs directory and all extensions from the ./Extensions directory  This method scans the CPIs and Extensions directories, validates each provider file and extension, and registers valid providers. It handles errors gracefully and provides detailed error reporting. The method can be called from multiple threads safely due to the use of concurrent data structures. 
-
-##### Returns
-
-* `Result<usize, CpiError>` - The number of successfully loaded providers or an error
- 
-
-##### Errors
-
-* `CpiError::NoProvidersLoaded` - If no valid providers were found
-* Other errors from the validation and registration process
-### fn load_all_providers
-
-#### Definition
-
-```rust
-    pub fn load_all_providers(&self) -> Result<usize, CpiError> {
-        self.load_all_providers_and_extensions()
+            event_system,
+            plugin_registry,
+            feature_registry,
+            argument_manager,
+            server_context,
+        }
     }
 
-    /// Validates a provider file using a pre-parsed JSON value
-    ///
-    /// This is an optimized validation method that accepts a pre-parsed JSON value
-    /// to avoid parsing the same content multiple times.
-    ///
-    /// # Arguments
-    ///
-    /// * `path` - The path to the provider file
-    /// * `json` - The pre-parsed JSON value
-    ///
-    /// # Returns
-    ///
-    /// * `Result<(), CpiError>` - Ok if validation passed, or an error
-    ///
-    /// # Errors
-    ///
-    /// * `CpiError::InvalidPath` - If the path is invalid
+    /// Initialize the plugin system by loading feature schemas and plugins
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+        self.feature_registry.load_schemas("./features").await?;
+
     // ... function definition continues
     // ... function body
 }
@@ -242,77 +513,250 @@ Loads all providers from the ./CPIs directory and all extensions from the ./Exte
 
 #### Documentation
 
-Loads all providers from the ./CPIs directory  This method is kept for backward compatibility but delegates to the new method
+Create a new plugin system instance
 
-### fn get_providers
+### async fn initialize
 
 #### Definition
 
 ```rust
-    pub fn get_providers(&self) -> Vec<String> {
-        self.providers
-            .iter()
-            .map(|entry| entry.key().clone())
-            .collect()
+    pub async fn initialize(&self) -> Result<(), PluginError> {
+        // Load feature schemas from JSON files
+        self.feature_registry.load_schemas("./features").await?;
+
+        // Load plugins from the plugins directory, passing the main context
+        self.plugin_registry.load_plugins(
+            "./plugins",
+            Arc::clone(&self.event_system),
+            Arc::clone(&self.server_context),
+        ).await?;
+
+        // No need to call initialize_plugin again, as plugins are now initialized at load time
+        Ok(())
     }
 
-    // Get available actions for a provider
-    pub fn get_provider_actions(&self, provider_name: &str) -> Result<Vec<String>, CpiError> {
+    /// Initialize a specific plugin
+    async fn initialize_plugin(&self, plugin_name: &str) -> Result<(), PluginError> {
+        // Get plugin instance Arc
+        let plugin_arc = self.plugin_registry.get_plugin(plugin_name).await
+            .ok_or_else(|| PluginError::PluginNotFound(plugin_name.to_string()))?;
+
+    // ... function definition continues
     // ... function body
 }
 ```
 
-### fn get_provider_actions
+#### Documentation
+
+Initialize the plugin system by loading feature schemas and plugins
+
+### async fn execute_feature_action
 
 #### Definition
 
 ```rust
-    pub fn get_provider_actions(&self, provider_name: &str) -> Result<Vec<String>, CpiError> {
-        let provider = self.get_provider(provider_name)?;
-```
-
-### fn get_action_params
-
-#### Definition
-
-```rust
-    pub fn get_action_params(
+    pub async fn execute_feature_action(
         &self,
-        provider_name: &str,
-        action_name: &str,
-    ) -> Result<Vec<String>, CpiError> {
+        feature: &str,
+        action: &str,
+        args: HashMap<String, Value>,
+    ) -> Result<Value, PluginError> {
+        let event_key = format!("feature:{}:{}", feature, action);
+        let event = FeatureActionEvent {
+            feature: feature.to_string(),
+            action: action.to_string(),
+            arguments: args,
+            request_id: Uuid::new_v4(),
+        };
+
+        self.event_system.emit_event(&event_key, &event).await
+            .map_err(|e| PluginError::ExecutionFailed(e.to_string()))?;
+
+        // Wait for response (this would be implemented with proper async coordination)
+        // For now, return a success indicator
+        Ok(Value::Bool(true))
+    }
+    // ... function definition continues
     // ... function body
 }
 ```
 
-### fn execute
+#### Documentation
+
+Execute a feature action through the event system
+
+### async fn get_available_features
 
 #### Definition
 
 ```rust
-    pub fn execute(
-        &self,
-        provider_name: &str,
-        action_name: &str,
-        params: HashMap<String, Value>,
-    ) -> Result<Value, CpiError> {
-    // ... function body
-}
-```
+    pub async fn get_available_features(&self) -> Vec<String> {
+        self.feature_registry.list_features().await
+    }
 
-### fn get_provider_source
+    /// Get available actions for a feature
+    pub async fn get_feature_actions(&self, feature: &str) -> Result<Vec<String>, PluginError> {
+        self.feature_registry.get_feature_actions(feature).await
+    }
 
-#### Definition
+    /// Get required arguments for a feature action
+    pub async fn get_action_arguments(&self, feature: &str, action: &str) -> Result<Vec<ArgumentDef>, PluginError> {
+        self.feature_registry.get_action_arguments(feature, action).await
+    }
 
-```rust
-    pub fn get_provider_source(&self, provider_name: &str) -> Option<String> {
-        self.provider_sources.get(provider_name).map(|s| s.value().clone())
+    /// Shutdown the plugin system gracefully
+    pub async fn shutdown(&self) -> Result<(), PluginError> {
+        // Shutdown all plugins using the registry's shutdown_all, which handles Arc mutability correctly
+        self.plugin_registry.shutdown_all(Arc::clone(&self.server_context)).await
     }
 }
 
-// Helper function for JSON error location not needed in optimized path
-fn find_json_error_location(content: &str, error: &serde_json::Error) -> Option<(usize, usize)> {
+    // ... function definition continues
     // ... function body
 }
 ```
+
+#### Documentation
+
+Get available features
+
+### async fn get_feature_actions
+
+#### Definition
+
+```rust
+    pub async fn get_feature_actions(&self, feature: &str) -> Result<Vec<String>, PluginError> {
+        self.feature_registry.get_feature_actions(feature).await
+    }
+
+    /// Get required arguments for a feature action
+    pub async fn get_action_arguments(&self, feature: &str, action: &str) -> Result<Vec<ArgumentDef>, PluginError> {
+        self.feature_registry.get_action_arguments(feature, action).await
+    }
+
+    /// Shutdown the plugin system gracefully
+    pub async fn shutdown(&self) -> Result<(), PluginError> {
+        // Shutdown all plugins using the registry's shutdown_all, which handles Arc mutability correctly
+        self.plugin_registry.shutdown_all(Arc::clone(&self.server_context)).await
+    }
+}
+
+/// Errors that can occur in the plugin system
+#[derive(Error, Debug, Clone)]
+pub enum PluginError {
+    #[error("Plugin not found: {0}")]
+    PluginNotFound(String),
+    // ... function definition continues
+    // ... function body
+}
+```
+
+#### Documentation
+
+Get available actions for a feature
+
+### async fn get_action_arguments
+
+#### Definition
+
+```rust
+    pub async fn get_action_arguments(&self, feature: &str, action: &str) -> Result<Vec<ArgumentDef>, PluginError> {
+        self.feature_registry.get_action_arguments(feature, action).await
+    }
+
+    /// Shutdown the plugin system gracefully
+    pub async fn shutdown(&self) -> Result<(), PluginError> {
+        // Shutdown all plugins using the registry's shutdown_all, which handles Arc mutability correctly
+        self.plugin_registry.shutdown_all(Arc::clone(&self.server_context)).await
+    }
+}
+
+/// Errors that can occur in the plugin system
+#[derive(Error, Debug, Clone)]
+pub enum PluginError {
+    #[error("Plugin not found: {0}")]
+    PluginNotFound(String),
+    
+    #[error("Feature not supported: {0}")]
+    UnsupportedFeature(String),
+    
+    #[error("Event system error: {0}")]
+    // ... function body
+}
+```
+
+#### Documentation
+
+Get required arguments for a feature action
+
+### async fn shutdown
+
+#### Definition
+
+```rust
+    pub async fn shutdown(&self) -> Result<(), PluginError> {
+        // Shutdown all plugins using the registry's shutdown_all, which handles Arc mutability correctly
+        self.plugin_registry.shutdown_all(Arc::clone(&self.server_context)).await
+    }
+}
+
+/// Errors that can occur in the plugin system
+#[derive(Error, Debug, Clone)]
+pub enum PluginError {
+    #[error("Plugin not found: {0}")]
+    PluginNotFound(String),
+    
+    #[error("Feature not supported: {0}")]
+    UnsupportedFeature(String),
+    
+    #[error("Event system error: {0}")]
+    EventError(String),
+    
+    #[error("Plugin initialization failed: {0}")]
+    InitializationFailed(String),
+    
+    // ... function definition continues
+    // ... function body
+}
+```
+
+#### Documentation
+
+Shutdown the plugin system gracefully
+
+### enum PluginError
+
+#### Definition
+
+```rust
+pub enum PluginError {
+    #[error("Plugin not found: {0}")]
+    PluginNotFound(String),
+    
+    #[error("Feature not supported: {0}")]
+    UnsupportedFeature(String),
+    
+    #[error("Event system error: {0}")]
+    EventError(String),
+    
+    #[error("Plugin initialization failed: {0}")]
+    InitializationFailed(String),
+    
+    #[error("Plugin execution failed: {0}")]
+    ExecutionFailed(String),
+    
+    #[error("Invalid argument: {0}")]
+    InvalidArgument(String),
+    
+    #[error("I/O error: {0}")]
+    IoError(Arc<std::io::Error>),
+    
+    #[error("JSON error: {0}")]
+    JsonError(Arc<serde_json::Error>),
+}
+```
+
+#### Documentation
+
+Errors that can occur in the plugin system
 
